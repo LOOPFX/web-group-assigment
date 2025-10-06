@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - SecureShop</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>🛡️ SecureShop</h1>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/profile.html">Profile</a></li>
+                <li><a href="/contact.html">Contact</a></li>
+                <li><a href="/comments.html">Comments</a></li>
+                <li><a href="/login.html">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- DOM-based XSS vulnerability area -->
+        <div id="welcome-message"></div>
+
+        <div class="card">
+            <h2>User Profile</h2>
+            <div class="user-info">
+                <p><strong>Username:</strong> <span id="username">guest</span></p>
+                <p><strong>Email:</strong> <span id="email">guest@example.com</span></p>
+                <p><strong>Role:</strong> <span id="role">User</span></p>
+            </div>
+
+            <h3 style="margin-top: 1.5rem;">Update Profile</h3>
+            <form id="profile-form">
+                <!-- VULNERABILITY: No CSRF token -->
+                <div class="form-group">
+                    <label for="new-email">Email:</label>
+                    <input type="email" id="new-email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="bio">Bio:</label>
+                    <textarea id="bio" name="bio" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn">Update Profile</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Change Password</h2>
+            <form id="password-form">
+                <!-- VULNERABILITY: No CSRF token -->
+                <div class="form-group">
+                    <label for="current-password">Current Password:</label>
+                    <input type="password" id="current-password" name="currentPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-password">New Password:</label>
+                    <input type="password" id="new-password" name="newPassword" required>
+                </div>
+                <button type="submit" class="btn">Change Password</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Your Browser Fingerprint</h2>
+            <p>We collect the following data about your browser:</p>
+            <div id="fingerprint" class="fingerprint-data"></div>
+        </div>
+
+        <div class="card">
+            <h2>🔍 Vulnerabilities on This Page</h2>
+            
+            <h3>1. DOM-based XSS</h3>
+            <p>The page reads the URL parameter and directly inserts it into the DOM without sanitization.</p>
+            <p><strong>Test:</strong> Add <code>?name=&lt;img src=x onerror=alert('DOM-XSS')&gt;</code> to the URL</p>
+            
+            <h3 style="margin-top: 1rem;">2. CSRF on Password Change</h3>
+            <p>No CSRF token protection on state-changing operations.</p>
+            
+            <h3 style="margin-top: 1rem;">3. Browser Fingerprinting</h3>
+            <p>Excessive collection of browser information for tracking purposes.</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 SecureShop - Vulnerable Web App for Educational Purposes</p>
+    </footer>
+
+    <script>
+        // VULNERABILITY: DOM-based XSS
+        // Reading URL parameter and inserting directly into DOM
+        function displayWelcomeMessage() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const name = urlParams.get('name');
+            
+            if (name) {
+                // VULNERABLE: Direct innerHTML assignment without sanitization
+                document.getElementById('welcome-message').innerHTML = `
+                    <div class="card">
+                        <h2>Welcome, ${name}!</h2>
+                    </div>
+                `;
+            }
+        }
+
+        // VULNERABILITY: Browser Fingerprinting - excessive data collection
+        function collectFingerprint() {
+            const fingerprint = {
+                userAgent: navigator.userAgent,
+                language: navigator.language,
+                languages: navigator.languages,
+                platform: navigator.platform,
+                cookieEnabled: navigator.cookieEnabled,
+                doNotTrack: navigator.doNotTrack,
+                screenResolution: `${screen.width}x${screen.height}`,
+                colorDepth: screen.colorDepth,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                timezoneOffset: new Date().getTimezoneOffset(),
+                plugins: Array.from(navigator.plugins).map(p => p.name),
+                hardwareConcurrency: navigator.hardwareConcurrency,
+                deviceMemory: navigator.deviceMemory,
+                maxTouchPoints: navigator.maxTouchPoints,
+                vendor: navigator.vendor,
+                webgl: getWebGLInfo(),
+                canvas: getCanvasFingerprint()
+            };
+
+            document.getElementById('fingerprint').textContent = JSON.stringify(fingerprint, null, 2);
+            
+            // Send fingerprint to server
+            fetch('/api/fingerprint', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(fingerprint)
+            });
+        }
+
+        function getWebGLInfo() {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl');
+            if (!gl) return 'not supported';
+            return {
+                vendor: gl.getParameter(gl.VENDOR),
+                renderer: gl.getParameter(gl.RENDERER)
+            };
+        }
+
+        function getCanvasFingerprint() {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.textBaseline = 'top';
+            ctx.font = '14px Arial';
+            ctx.fillText('Fingerprint', 2, 2);
+            return canvas.toDataURL().slice(0, 50);
+        }
+
+        // Handle profile update
+        document.getElementById('profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+
+            fetch('/api/profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                alert(result.message);
+            });
+        });
+
+        // Handle password change
+        document.getElementById('password-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+
+            fetch('/api/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                alert(result.message);
+                if (result.success) {
+                    this.reset();
+                }
+            });
+        });
+
+        // Initialize page
+        displayWelcomeMessage();
+        collectFingerprint();
+    </script>
+</body>
+</html>

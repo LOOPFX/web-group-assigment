@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SecureShop</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>🛡️ SecureShop</h1>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/profile.html">Profile</a></li>
+                <li><a href="/contact.html">Contact</a></li>
+                <li><a href="/comments.html">Comments</a></li>
+                <li><a href="/login.html">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>Login</h2>
+            <form action="/api/login" method="POST">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+            <p style="margin-top: 1rem;">
+                <a href="/reset-password.html">Forgot your password?</a>
+            </p>
+            <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 5px;">
+                <strong>Test Credentials:</strong><br>
+                Username: <code>admin</code> | Password: <code>admin123</code><br>
+                Username: <code>user1</code> | Password: <code>password</code>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔍 Vulnerability: Insecure Password Reset</h2>
+            <p>The password reset functionality has a logic flaw:</p>
+            <ul style="margin-left: 1.5rem; margin-top: 1rem;">
+                <li>No verification of user identity</li>
+                <li>Predictable reset tokens</li>
+                <li>Direct access to reset pages without validation</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 SecureShop - Vulnerable Web App for Educational Purposes</p>
+    </footer>
+
+    <script>
+        // Handle form submission
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Login successful!');
+                    window.location.href = '/profile.html';
+                } else {
+                    alert('Login failed: ' + data.message);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

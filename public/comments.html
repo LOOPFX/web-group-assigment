@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comments - SecureShop</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>SecureShop</h1>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/profile.html">Profile</a></li>
+                <li><a href="/contact.html">Contact</a></li>
+                <li><a href="/comments.html">Comments</a></li>
+                <li><a href="/login.html">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>User Comments</h2>
+            <p>Share your thoughts about our products!</p>
+            
+            <form id="comment-form">
+                <!-- VULNERABILITY: No CSRF token -->
+                <div class="form-group">
+                    <label for="author">Your Name:</label>
+                    <input type="text" id="author" name="author" required>
+                </div>
+                <div class="form-group">
+                    <label for="comment">Comment:</label>
+                    <textarea id="comment" name="comment" rows="4" required></textarea>
+                </div>
+                <button type="submit" class="btn">Post Comment</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Recent Comments</h2>
+            <div id="comments-list">
+                <!-- Comments will be loaded here -->
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔍 Vulnerability: Stored XSS</h2>
+            <p>Comments are stored in memory and displayed without sanitization, allowing persistent XSS attacks.</p>
+            <p><strong>Test Payloads:</strong></p>
+            <ul style="margin-left: 1.5rem; font-family: 'Courier New', monospace; font-size: 0.9rem;">
+                <li>&lt;script&gt;alert('Stored XSS')&lt;/script&gt;</li>
+                <li>&lt;img src=x onerror=alert('XSS')&gt;</li>
+                <li>&lt;svg onload=alert(document.cookie)&gt;</li>
+            </ul>
+            <p style="margin-top: 1rem;"><strong>Impact:</strong> Any user viewing the comments page will execute the malicious script.</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 SecureShop - Vulnerable Web App for Educational Purposes</p>
+    </footer>
+
+    <script>
+        // Load existing comments
+        function loadComments() {
+            fetch('/api/comments')
+                .then(response => response.json())
+                .then(comments => {
+                    const commentsList = document.getElementById('comments-list');
+                    if (comments.length === 0) {
+                        commentsList.innerHTML = '<p style="color: #777;">No comments yet. Be the first to comment!</p>';
+                        return;
+                    }
+                    
+                    // VULNERABILITY: Stored XSS - innerHTML without sanitization
+                    commentsList.innerHTML = comments.map(c => `
+                        <div class="comment">
+                            <div class="author">${c.author}</div>
+                            <div class="date">${c.date}</div>
+                            <div class="content">${c.comment}</div>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        // Submit new comment
+        document.getElementById('comment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+
+            fetch('/api/comments', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    this.reset();
+                    loadComments();
+                }
+            });
+        });
+
+        // Load comments on page load
+        loadComments();
+    </script>
+</body>
+</html>

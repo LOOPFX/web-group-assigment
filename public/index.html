@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureShop - Home</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>🛡️ SecureShop</h1>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/profile.html">Profile</a></li>
+                <li><a href="/contact.html">Contact</a></li>
+                <li><a href="/comments.html">Comments</a></li>
+                <li><a href="/login.html">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="warning-banner">
+            ⚠️ WARNING: This is a VULNERABLE web application for educational purposes only! 
+        </div>
+
+        <div class="card">
+            <h2>Welcome to SecureShop</h2>
+            <p>This is an intentionally vulnerable web application created for the WSEC Web Security course assignment.</p>
+            <p>This application contains multiple security vulnerabilities for testing purposes:</p>
+            
+            <h3 style="margin-top: 2rem; color: #667eea;">Vulnerabilities Included:</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Vulnerability Type</th>
+                        <th>Location</th>
+                        <th>Severity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Reflected XSS</td>
+                        <td>Search functionality, Profile page</td>
+                        <td><span class="vulnerability-indicator vuln-high">HIGH</span></td>
+                    </tr>
+                    <tr>
+                        <td>Stored XSS</td>
+                        <td>Comments section</td>
+                        <td><span class="vulnerability-indicator vuln-high">HIGH</span></td>
+                    </tr>
+                    <tr>
+                        <td>DOM-based XSS</td>
+                        <td>Profile page (URL parameters)</td>
+                        <td><span class="vulnerability-indicator vuln-high">HIGH</span></td>
+                    </tr>
+                    <tr>
+                        <td>CSRF</td>
+                        <td>Password change, Profile update</td>
+                        <td><span class="vulnerability-indicator vuln-medium">MEDIUM</span></td>
+                    </tr>
+                    <tr>
+                        <td>Clickjacking</td>
+                        <td>All pages (no X-Frame-Options)</td>
+                        <td><span class="vulnerability-indicator vuln-medium">MEDIUM</span></td>
+                    </tr>
+                    <tr>
+                        <td>Insecure Password Reset</td>
+                        <td>Password reset functionality</td>
+                        <td><span class="vulnerability-indicator vuln-high">HIGH</span></td>
+                    </tr>
+                    <tr>
+                        <td>Guessable URLs</td>
+                        <td>Admin panel, User profiles</td>
+                        <td><span class="vulnerability-indicator vuln-medium">MEDIUM</span></td>
+                    </tr>
+                    <tr>
+                        <td>Browser Fingerprinting</td>
+                        <td>Profile page</td>
+                        <td><span class="vulnerability-indicator vuln-low">LOW</span></td>
+                    </tr>
+                    <tr>
+                        <td>Weak Caching</td>
+                        <td>All pages</td>
+                        <td><span class="vulnerability-indicator vuln-medium">MEDIUM</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h2>Getting Started</h2>
+                <p>Try these pages to explore vulnerabilities:</p>
+                <ul style="margin-left: 1.5rem; margin-top: 1rem;">
+                    <li style="margin-bottom: 0.5rem;"><strong>Profile:</strong> Test DOM-based XSS and reflected XSS</li>
+                    <li style="margin-bottom: 0.5rem;"><strong>Comments:</strong> Test stored XSS</li>
+                    <li style="margin-bottom: 0.5rem;"><strong>Contact:</strong> Test reflected XSS and CSRF</li>
+                    <li style="margin-bottom: 0.5rem;"><strong>Login:</strong> Test password reset logic flaws</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2>Sample Test Payloads</h2>
+                <p>Try these XSS payloads:</p>
+                <ul style="margin-left: 1.5rem; margin-top: 1rem; font-family: 'Courier New', monospace; font-size: 0.9rem;">
+                    <li style="margin-bottom: 0.5rem;">&lt;script&gt;alert('XSS')&lt;/script&gt;</li>
+                    <li style="margin-bottom: 0.5rem;">&lt;img src=x onerror=alert('XSS')&gt;</li>
+                    <li style="margin-bottom: 0.5rem;">&lt;svg onload=alert('XSS')&gt;</li>
+                    <li style="margin-bottom: 0.5rem;">&lt;iframe src="javascript:alert('XSS')"&gt;</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 SecureShop - Vulnerable Web App for Educational Purposes</p>
+    </footer>
+</body>
+</html>
