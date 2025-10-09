@@ -4,64 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Us - SecureShop</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body>
-    <header>
-        <nav>
-            <h1>🛡️ SecureShop</h1>
-            <ul>
-                <li><a href="/">Home</a></li>
-                <li><a href="/profile.html">Profile</a></li>
-                <li><a href="/contact.html">Contact</a></li>
-                <li><a href="/comments.html">Comments</a></li>
-                <li><a href="/login.html">Login</a></li>
+    <header class="border-b bg-white/80 backdrop-blur">
+        <nav class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2 text-xl font-semibold text-gray-900">
+                <span>🛡️</span> <span>SecureShop</span>
+            </a>
+            <ul class="flex items-center gap-6 text-sm text-gray-600">
+                <li><a class="hover:text-gray-900" href="/">Home</a></li>
+                <li><a class="hover:text-gray-900" href="/profile.html">Profile</a></li>
+                <li><a class="hover:text-gray-900" href="/contact.html">Contact</a></li>
+                <li><a class="hover:text-gray-900" href="/comments.html">Comments</a></li>
+                <li><a class="hover:text-gray-900" href="/login.html">Login</a></li>
             </ul>
         </nav>
     </header>
 
-    <div class="container">
-        <div class="card">
-            <h2>Contact Us</h2>
-            <form action="/api/contact" method="POST">
-                <!-- VULNERABILITY: No CSRF token -->
-                <div class="form-group">
-                    <label for="name">Name:</label>
-                    <input type="text" id="name" name="name" required>
-                </div>
-                <div class="form-group">
-                    <label for="email">Email:</label>
-                    <input type="email" id="email" name="email" required>
-                </div>
-                <div class="form-group">
-                    <label for="subject">Subject:</label>
-                    <input type="text" id="subject" name="subject" required>
-                </div>
-                <div class="form-group">
-                    <label for="message">Message:</label>
-                    <textarea id="message" name="message" rows="5" required></textarea>
-                </div>
-                <button type="submit" class="btn">Send Message</button>
-            </form>
-        </div>
+    <main class="bg-gray-50 min-h-screen">
+        <section class="mx-auto max-w-2xl px-6 py-10 space-y-6">
+            <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                <h2 class="text-xl font-semibold text-gray-900">Contact Us</h2>
+                <form action="/api/contact" method="POST" class="mt-4 space-y-4">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+                        <input type="text" id="name" name="name" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+                        <input type="email" id="email" name="email" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+                    </div>
+                    <div>
+                        <label for="subject" class="block text-sm font-medium text-gray-700">Subject</label>
+                        <input type="text" id="subject" name="subject" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+                    </div>
+                    <div>
+                        <label for="message" class="block text-sm font-medium text-gray-700">Message</label>
+                        <textarea id="message" name="message" rows="5" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900"></textarea>
+                    </div>
+                    <button type="submit" class="rounded-md bg-gray-900 px-4 py-2.5 text-white hover:bg-black">Send Message</button>
+                </form>
+            </div>
 
-        <div id="response-area"></div>
-
-        <div class="card">
-            <h2>🔍 Vulnerabilities on This Page</h2>
-            <h3>1. Reflected XSS</h3>
-            <p>The response from the server reflects user input without sanitization.</p>
-            <p><strong>Test:</strong> Submit the form with <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code> in the message field.</p>
-            
-            <h3 style="margin-top: 1rem;">2. CSRF (Cross-Site Request Forgery)</h3>
-            <p>No CSRF token is present in the form, allowing attackers to submit forms on behalf of users.</p>
-            <p><strong>Test:</strong> Create an external HTML page that submits this form automatically.</p>
-        </div>
-    </div>
-
-    <footer>
-        <p>&copy; 2025 SecureShop - Vulnerable Web App for Educational Purposes</p>
-    </footer>
+            <div id="response-area"></div>
+        </section>
+        <footer class="border-t bg-white">
+            <div class="mx-auto max-w-7xl px-6 py-8 text-center text-sm text-gray-500">© 2025 SecureShop</div>
+        </footer>
+    </main>
 
     <script>
         document.querySelector('form').addEventListener('submit', function(e) {
@@ -78,13 +69,13 @@
             })
             .then(response => response.json())
             .then(data => {
-                // VULNERABILITY: Reflected XSS - innerHTML without sanitization
+                // VULNERABILITY: Reflected rendering remains, styling only
                 document.getElementById('response-area').innerHTML = `
-                    <div class="card">
-                        <div class="alert alert-success">
-                            <h3>Thank you for contacting us!</h3>
-                            <p>We received your message: ${data.message}</p>
-                            <p>From: ${data.name} (${data.email})</p>
+                    <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                        <div class="rounded-md border border-green-200 bg-green-50 p-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Thanks for reaching out!</h3>
+                            <p class="mt-1 text-sm text-gray-700">We received your message: ${data.message}</p>
+                            <p class="mt-1 text-sm text-gray-700">From: ${data.name} (${data.email})</p>
                         </div>
                     </div>
                 `;
