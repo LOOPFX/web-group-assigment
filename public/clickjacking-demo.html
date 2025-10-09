@@ -3,174 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clickjacking Demo - ATTACK PAGE</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
-            padding: 20px;
-        }
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background: white;
-            padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-        h1 {
-            color: #ff6b6b;
-            text-align: center;
-        }
-        .warning {
-            background: #fff3cd;
-            border: 2px solid #ffc107;
-            padding: 1rem;
-            border-radius: 5px;
-            margin: 1rem 0;
-        }
-        .attack-demo {
-            position: relative;
-            margin: 2rem 0;
-            border: 3px dashed #ff6b6b;
-            padding: 20px;
-            border-radius: 10px;
-        }
-        .fake-button {
-            background: #28a745;
-            color: white;
-            padding: 15px 30px;
-            font-size: 18px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            display: block;
-            margin: 20px auto;
-            font-weight: bold;
-        }
-        .fake-button:hover {
-            background: #218838;
-        }
-        iframe {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            width: calc(100% - 40px);
-            height: 500px;
-            opacity: 0.5; /* In a real attack, this would be 0 or very low */
-            border: 2px solid red;
-        }
-        .explanation {
-            background: #f8f9fa;
-            padding: 1rem;
-            border-radius: 5px;
-            margin: 1rem 0;
-        }
-        code {
-            background: #e9ecef;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Courier New', monospace;
-        }
-        .demo-control {
-            text-align: center;
-            margin: 1rem 0;
-        }
-        .demo-control button {
-            margin: 0 10px;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .btn-show {
-            background: #007bff;
-            color: white;
-        }
-        .btn-hide {
-            background: #6c757d;
-            color: white;
-        }
-    </style>
+    <title>Clickjacking Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body>
-    <div class="container">
-        <h1>⚠️ Clickjacking Attack Demonstration</h1>
-        
-        <div class="warning">
-            <strong>⚠️ WARNING:</strong> This is an educational demonstration of a clickjacking attack. 
-            This technique should NEVER be used maliciously. This demo is for learning purposes only.
-        </div>
+    <main class="bg-gray-50 min-h-screen">
+        <section class="mx-auto max-w-4xl px-6 py-12 space-y-8">
+            <header class="text-center">
+                <h1 class="text-3xl font-bold tracking-tight text-gray-900">Clickjacking Demo</h1>
+                <p class="mt-2 text-sm text-gray-600">Demonstrates an overlaid iframe interaction.</p>
+            </header>
 
-        <div class="explanation">
-            <h2>What is Clickjacking?</h2>
-            <p>Clickjacking (also known as UI redressing) is a malicious technique where an attacker tricks 
-            a user into clicking on something different from what they perceive, potentially revealing 
-            confidential information or allowing others to take control of their computer.</p>
-            
-            <h3>How it Works:</h3>
-            <ol>
-                <li>The attacker creates a malicious page with an invisible iframe</li>
-                <li>The iframe loads the target vulnerable site</li>
-                <li>A fake button/element is positioned under the iframe</li>
-                <li>When users think they're clicking the fake button, they're actually clicking the iframe</li>
-            </ol>
-        </div>
+            <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-semibold text-gray-900">Demo Controls</h2>
+                <div class="mt-4 flex items-center justify-center gap-3">
+                    <button class="rounded-md bg-gray-900 px-4 py-2.5 text-white hover:bg-black" onclick="showIframe()">Show iframe (50%)</button>
+                    <button class="rounded-md border border-gray-300 px-4 py-2.5 text-gray-700 hover:bg-white" onclick="hideIframe()">Hide iframe (attack-like)</button>
+                </div>
+                <div class="relative mt-6 rounded-lg border p-6">
+                    <button class="mx-auto block rounded-md bg-emerald-600 px-5 py-3 text-white shadow hover:bg-emerald-700">🎉 Click Here to Win $1000! 🎉</button>
+                    <iframe id="attack-iframe" src="http://localhost:3000/profile.html" class="absolute inset-6 h-[520px] w-[calc(100%-3rem)] border-2 border-red-400" style="opacity:0.5"></iframe>
+                </div>
+            </div>
 
-        <h2>Attack Demonstration</h2>
-        <p>Below is a fake "Win $1000!" button. In reality, there's a transparent iframe of the vulnerable 
-        site positioned over it. For demonstration purposes, we've made it semi-transparent so you can see it.</p>
-
-        <div class="demo-control">
-            <button class="btn-show" onclick="showIframe()">Make iframe visible (50% opacity)</button>
-            <button class="btn-hide" onclick="hideIframe()">Make iframe invisible (like real attack)</button>
-        </div>
-
-        <div class="attack-demo">
-            <button class="fake-button">🎉 Click Here to Win $1000! 🎉</button>
-            <iframe id="attack-iframe" src="http://localhost:3000/profile.html"></iframe>
-        </div>
-
-        <div class="explanation">
-            <h2>Testing for Clickjacking</h2>
-            <p>To test if a website is vulnerable to clickjacking:</p>
-            <ol>
-                <li>Create an HTML file with an iframe pointing to the target site</li>
-                <li>If the site loads in the iframe, it's vulnerable</li>
-                <li>Protected sites will either not load or show a blank page</li>
-            </ol>
-            
-            <h3>Protection Mechanism:</h3>
-            <p>Set HTTP headers to prevent framing:</p>
-            <code>X-Frame-Options: DENY</code> or <code>X-Frame-Options: SAMEORIGIN</code><br>
-            <code>Content-Security-Policy: frame-ancestors 'none'</code>
-        </div>
-
-        <div class="explanation">
-            <h2>How to Test the Vulnerable App</h2>
-            <ol>
-                <li>Make sure the vulnerable web app is running on <code>http://localhost:3000</code></li>
-                <li>Open this HTML file in your browser</li>
-                <li>Try clicking the "Win $1000!" button with the iframe visible/invisible</li>
-                <li>Notice how the iframe page responds to your clicks</li>
-            </ol>
-            
-            <h3>Expected Result:</h3>
-            <p>The vulnerable application should load inside the iframe without any restrictions, 
-            demonstrating the lack of clickjacking protection.</p>
-        </div>
-
-        <div class="warning">
-            <h3>Mitigation Recommendations:</h3>
-            <ul>
-                <li>Implement <code>X-Frame-Options</code> header</li>
-                <li>Use Content Security Policy (CSP) with <code>frame-ancestors</code></li>
-                <li>Implement frame-busting JavaScript as additional protection</li>
-                <li>Ensure all sensitive actions require user re-authentication</li>
-            </ul>
-        </div>
-    </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                    <h3 class="text-base font-semibold text-gray-900">How it works</h3>
+                    <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-gray-700">
+                        <li>A page embeds the target site in an iframe</li>
+                        <li>The iframe is positioned on top of other elements</li>
+                        <li>Clicks land on the iframe instead of the visible UI</li>
+                    </ol>
+                </div>
+                <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                    <h3 class="text-base font-semibold text-gray-900">Testing notes</h3>
+                    <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-700">
+                        <li>Ensure the app at <code class="rounded bg-gray-100 px-1">http://localhost:3000</code> is running</li>
+                        <li>Toggle iframe visibility and try clicking the button</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <script>
         function showIframe() {

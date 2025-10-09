@@ -25,6 +25,14 @@ app.use((req, res, next) => {
     next();
 });
 
+// Weak access control for comments page (simulates UX; remains vulnerable)
+app.get('/comments.html', (req, res) => {
+	if (!req.cookies.user) {
+		return res.redirect('/login.html');
+	}
+	return res.sendFile(path.join(__dirname, 'public', 'comments.html'));
+});
+
 // Serve static files
 app.use(express.static('public'));
 
@@ -210,27 +218,46 @@ app.get('/admin', (req, res) => {
     if (users[username] && users[username].role === 'admin') {
         res.send(`
             <!DOCTYPE html>
-            <html>
+            <html lang="en">
             <head>
+                <meta charset="UTF-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1.0" />
                 <title>Admin Panel</title>
-                <link rel="stylesheet" href="/css/style.css">
+                <script src="https://cdn.tailwindcss.com"></script>
             </head>
-            <body>
-                <div class="container" style="margin-top: 2rem;">
-                    <div class="card">
-                        <h1> Admin Panel</h1>
-                        <div class="alert alert-error">
-                            <p><strong>Vulnerability Found:</strong> Guessable URL!</p>
-                            <p>This admin panel is accessible at a predictable URL: /admin</p>
-                        </div>
-                        <h3>All Users:</h3>
-                        <pre>${JSON.stringify(users, null, 2)}</pre>
-                        <h3>All Comments:</h3>
-                        <pre>${JSON.stringify(comments, null, 2)}</pre>
-                        <h3>Collected Fingerprints:</h3>
-                        <pre>${JSON.stringify(fingerprints, null, 2)}</pre>
+            <body class="bg-gray-50">
+                <header class="border-b bg-white/80 backdrop-blur">
+                    <nav class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+                        <a href="/" class="flex items-center gap-2 text-xl font-semibold text-gray-900">
+                            <span>🛡️</span> <span>SecureShop</span>
+                        </a>
+                        <div class="text-sm text-gray-600">Admin</div>
+                    </nav>
+                </header>
+                <main class="mx-auto max-w-7xl px-6 py-10 space-y-8">
+                    <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                        <h1 class="text-2xl font-semibold text-gray-900">Admin Panel</h1>
+                        <p class="mt-1 text-sm text-gray-600">Overview of application data.</p>
                     </div>
-                </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <section class="rounded-2xl border bg-white p-6 shadow-sm">
+                            <h2 class="text-lg font-semibold text-gray-900">Users</h2>
+                            <pre class="mt-3 overflow-auto rounded-md bg-gray-50 p-4 text-sm text-gray-800">${JSON.stringify(users, null, 2)}</pre>
+                        </section>
+                        <section class="rounded-2xl border bg-white p-6 shadow-sm">
+                            <h2 class="text-lg font-semibold text-gray-900">Comments</h2>
+                            <pre class="mt-3 overflow-auto rounded-md bg-gray-50 p-4 text-sm text-gray-800">${JSON.stringify(comments, null, 2)}</pre>
+                        </section>
+                        <section class="rounded-2xl border bg-white p-6 shadow-sm">
+                            <h2 class="text-lg font-semibold text-gray-900">Fingerprints</h2>
+                            <pre class="mt-3 overflow-auto rounded-md bg-gray-50 p-4 text-sm text-gray-800">${JSON.stringify(fingerprints, null, 2)}</pre>
+                        </section>
+                    </div>
+                </main>
+                <footer class="border-t bg-white">
+                    <div class="mx-auto max-w-7xl px-6 py-8 text-center text-sm text-gray-500">© 2025 SecureShop</div>
+                </footer>
             </body>
             </html>
         `);
@@ -277,36 +304,7 @@ app.get('/api/health', (req, res) => {
 
 // Start server
 app.listen(PORT, () => {
-    console.log('╔════════════════════════════════════════════════════════════════╗');
-    console.log('║                                                                ║');
-    console.log('║        VULNERABLE WEB APPLICATION - EDUCATIONAL USE ONLY     ║');
-    console.log('║                                                                ║');
-    console.log('╚════════════════════════════════════════════════════════════════╝');
-    console.log('');
-    console.log(`✅ Server running on http://localhost:${PORT}`);
-    console.log('');
-    console.log('⚠️  WARNING: This application contains intentional vulnerabilities!');
-    console.log('⚠️  DO NOT deploy in production or use with real data!');
-    console.log('');
-    console.log('📋 Available endpoints:');
-    console.log('   🏠 Main app:          http://localhost:3000');
-    console.log('   👤 Profile:           http://localhost:3000/profile.html');
-    console.log('   💬 Comments:          http://localhost:3000/comments.html');
-    console.log('   📧 Contact:           http://localhost:3000/contact.html');
-    console.log('   🔐 Login:             http://localhost:3000/login.html');
-    console.log('   🔑 Password Reset:    http://localhost:3000/reset-password.html');
-    console.log('');
-    console.log('🎯 Attack demos:');
-    console.log('   🖱️  Clickjacking:     http://localhost:3000/clickjacking-demo.html');
-    console.log('   🎭 CSRF:              http://localhost:3000/csrf-attack-demo.html');
-    console.log('');
-    console.log('🔍 Vulnerabilities included:');
-    console.log('   ❌ Reflected XSS      ❌ Stored XSS        ❌ DOM-based XSS');
-    console.log('   ❌ CSRF               ❌ Clickjacking      ❌ Weak Password Reset');
-    console.log('   ❌ Guessable URLs     ❌ IDOR              ❌ Browser Fingerprinting');
-    console.log('   ❌ Weak Caching       ❌ User Enumeration  ❌ No Security Headers');
-    console.log('');
-    console.log('═══════════════════════════════════════════════════════════════════');
+	console.log(`Server running at http://localhost:${PORT}`);
 });
 
 module.exports = app;

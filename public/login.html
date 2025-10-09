@@ -4,60 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - SecureShop</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body>
-    <header>
-        <nav>
-            <h1>🛡️ SecureShop</h1>
-            <ul>
-                <li><a href="/">Home</a></li>
-                <li><a href="/profile.html">Profile</a></li>
-                <li><a href="/contact.html">Contact</a></li>
-                <li><a href="/comments.html">Comments</a></li>
-                <li><a href="/login.html">Login</a></li>
+    <header class="border-b bg-white/80 backdrop-blur">
+        <nav class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2 text-xl font-semibold text-gray-900">
+                <span>🛡️</span> <span>SecureShop</span>
+            </a>
+            <ul class="flex items-center gap-6 text-sm text-gray-600">
+                <li><a class="hover:text-gray-900" href="/">Home</a></li>
+                <li><a class="hover:text-gray-900" href="/profile.html">Profile</a></li>
+                <li><a class="hover:text-gray-900" href="/contact.html">Contact</a></li>
+                <li><a class="hover:text-gray-900" href="/comments.html">Comments</a></li>
+                <li><a class="hover:text-gray-900" href="/login.html">Login</a></li>
             </ul>
         </nav>
     </header>
 
-    <div class="container">
-        <div class="card">
-            <h2>Login</h2>
-            <form action="/api/login" method="POST">
-                <div class="form-group">
-                    <label for="username">Username:</label>
-                    <input type="text" id="username" name="username" required>
+    <main class="bg-gray-50 min-h-screen">
+        <section class="mx-auto max-w-md px-6 py-12">
+            <div class="rounded-2xl border bg-white p-8 shadow-sm">
+                <h2 class="text-2xl font-semibold text-gray-900">Login</h2>
+                <form action="/api/login" method="POST" class="mt-6 space-y-4">
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+                        <input type="text" id="username" name="username" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="password" name="password" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+                    </div>
+                    <button type="submit" class="w-full rounded-md bg-gray-900 px-4 py-2.5 text-white hover:bg-black">Login</button>
+                </form>
+                <p class="mt-4 text-center text-sm text-gray-600">
+                    <a href="/reset-password.html" class="hover:text-gray-900">Forgot your password?</a>
+                </p>
+                <div class="mt-6 rounded-md bg-gray-50 p-4 text-sm text-gray-700">
+                    <div class="font-medium text-gray-900">Test Credentials</div>
+                    <div class="mt-1">Username: <code>admin</code> | Password: <code>admin123</code></div>
+                    <div>Username: <code>user1</code> | Password: <code>password</code></div>
                 </div>
-                <div class="form-group">
-                    <label for="password">Password:</label>
-                    <input type="password" id="password" name="password" required>
-                </div>
-                <button type="submit" class="btn">Login</button>
-            </form>
-            <p style="margin-top: 1rem;">
-                <a href="/reset-password.html">Forgot your password?</a>
-            </p>
-            <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 5px;">
-                <strong>Test Credentials:</strong><br>
-                Username: <code>admin</code> | Password: <code>admin123</code><br>
-                Username: <code>user1</code> | Password: <code>password</code>
             </div>
-        </div>
-
-        <div class="card">
-            <h2>🔍 Vulnerability: Insecure Password Reset</h2>
-            <p>The password reset functionality has a logic flaw:</p>
-            <ul style="margin-left: 1.5rem; margin-top: 1rem;">
-                <li>No verification of user identity</li>
-                <li>Predictable reset tokens</li>
-                <li>Direct access to reset pages without validation</li>
-            </ul>
-        </div>
-    </div>
-
-    <footer>
-        <p>&copy; 2025 SecureShop - Vulnerable Web App for Educational Purposes</p>
-    </footer>
+        </section>
+        <footer class="border-t bg-white">
+            <div class="mx-auto max-w-7xl px-6 py-8 text-center text-sm text-gray-500">© 2025 SecureShop</div>
+        </footer>
+    </main>
 
     <script>
         // Handle form submission

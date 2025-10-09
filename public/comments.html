@@ -4,64 +4,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Comments - SecureShop</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body>
-    <header>
-        <nav>
-            <h1>SecureShop</h1>
-            <ul>
-                <li><a href="/">Home</a></li>
-                <li><a href="/profile.html">Profile</a></li>
-                <li><a href="/contact.html">Contact</a></li>
-                <li><a href="/comments.html">Comments</a></li>
-                <li><a href="/login.html">Login</a></li>
+    <header class="border-b bg-white/80 backdrop-blur">
+        <nav class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2 text-xl font-semibold text-gray-900">
+                <span>🛡️</span> <span>SecureShop</span>
+            </a>
+            <ul class="flex items-center gap-6 text-sm text-gray-600">
+                <li><a class="hover:text-gray-900" href="/">Home</a></li>
+                <li><a class="hover:text-gray-900" href="/profile.html">Profile</a></li>
+                <li><a class="hover:text-gray-900" href="/contact.html">Contact</a></li>
+                <li><a class="hover:text-gray-900" href="/comments.html">Comments</a></li>
+                <li><a class="hover:text-gray-900" href="/login.html">Login</a></li>
             </ul>
         </nav>
     </header>
 
-    <div class="container">
-        <div class="card">
-            <h2>User Comments</h2>
-            <p>Share your thoughts about our products!</p>
-            
-            <form id="comment-form">
-                <!-- VULNERABILITY: No CSRF token -->
-                <div class="form-group">
-                    <label for="author">Your Name:</label>
-                    <input type="text" id="author" name="author" required>
-                </div>
-                <div class="form-group">
-                    <label for="comment">Comment:</label>
-                    <textarea id="comment" name="comment" rows="4" required></textarea>
-                </div>
-                <button type="submit" class="btn">Post Comment</button>
-            </form>
-        </div>
-
-        <div class="card">
-            <h2>Recent Comments</h2>
-            <div id="comments-list">
-                <!-- Comments will be loaded here -->
+    <main class="bg-gray-50 min-h-screen">
+        <section class="mx-auto max-w-3xl px-6 py-10 space-y-6">
+            <div class="rounded-lg border bg-white p-3 text-sm text-gray-700">
+                <span>Signed in as</span>
+                <span id="signed-in-user" class="font-medium text-gray-900">guest</span>
             </div>
-        </div>
+            <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                <h2 class="text-xl font-semibold text-gray-900">User Comments</h2>
+                <p class="mt-1 text-sm text-gray-600">Share your thoughts about our products.</p>
 
-        <div class="card">
-            <h2>🔍 Vulnerability: Stored XSS</h2>
-            <p>Comments are stored in memory and displayed without sanitization, allowing persistent XSS attacks.</p>
-            <p><strong>Test Payloads:</strong></p>
-            <ul style="margin-left: 1.5rem; font-family: 'Courier New', monospace; font-size: 0.9rem;">
-                <li>&lt;script&gt;alert('Stored XSS')&lt;/script&gt;</li>
-                <li>&lt;img src=x onerror=alert('XSS')&gt;</li>
-                <li>&lt;svg onload=alert(document.cookie)&gt;</li>
-            </ul>
-            <p style="margin-top: 1rem;"><strong>Impact:</strong> Any user viewing the comments page will execute the malicious script.</p>
-        </div>
-    </div>
+                <form id="comment-form" class="mt-4 space-y-4">
+                    <div>
+                        <label for="author" class="block text-sm font-medium text-gray-700">Your Name</label>
+                        <input type="text" id="author" name="author" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+                    </div>
+                    <div>
+                        <label for="comment" class="block text-sm font-medium text-gray-700">Comment</label>
+                        <textarea id="comment" name="comment" rows="4" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900"></textarea>
+                    </div>
+                    <button type="submit" class="rounded-md bg-gray-900 px-4 py-2.5 text-white hover:bg-black">Post Comment</button>
+                </form>
+            </div>
 
-    <footer>
-        <p>&copy; 2025 SecureShop - Vulnerable Web App for Educational Purposes</p>
-    </footer>
+            <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                <h2 class="text-xl font-semibold text-gray-900">Recent Comments</h2>
+                <div id="comments-list" class="mt-4 space-y-4">
+                    <!-- Comments will be loaded here -->
+                </div>
+            </div>
+        </section>
+        <footer class="border-t bg-white">
+            <div class="mx-auto max-w-7xl px-6 py-8 text-center text-sm text-gray-500">© 2025 SecureShop</div>
+        </footer>
+    </main>
 
     <script>
         // Load existing comments
@@ -75,12 +69,14 @@
                         return;
                     }
                     
-                    // VULNERABILITY: Stored XSS - innerHTML without sanitization
+                    // VULNERABILITY: Stored XSS - innerHTML without sanitization (styling only)
                     commentsList.innerHTML = comments.map(c => `
-                        <div class="comment">
-                            <div class="author">${c.author}</div>
-                            <div class="date">${c.date}</div>
-                            <div class="content">${c.comment}</div>
+                        <div class="rounded-lg border p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="font-medium text-gray-900">${c.author}</div>
+                                <div class="text-xs text-gray-500">${c.date}</div>
+                            </div>
+                            <div class="prose prose-sm mt-2 max-w-none">${c.comment}</div>
                         </div>
                     `).join('');
                 });
@@ -109,6 +105,19 @@
         });
 
         // Load comments on page load
+        function readCookie(name) {
+            const nameEQ = name + '=';
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+                if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+            }
+            return null;
+        }
+
+        const currentUser = readCookie('user') || 'guest';
+        document.getElementById('signed-in-user').textContent = currentUser;
         loadComments();
     </script>
 </body>

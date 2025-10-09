@@ -4,89 +4,78 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Profile - SecureShop</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body>
-    <header>
-        <nav>
-            <h1>🛡️ SecureShop</h1>
-            <ul>
-                <li><a href="/">Home</a></li>
-                <li><a href="/profile.html">Profile</a></li>
-                <li><a href="/contact.html">Contact</a></li>
-                <li><a href="/comments.html">Comments</a></li>
-                <li><a href="/login.html">Login</a></li>
+    <header class="border-b bg-white/80 backdrop-blur">
+        <nav class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2 text-xl font-semibold text-gray-900">
+                <span>🛡️</span> <span>SecureShop</span>
+            </a>
+            <ul class="flex items-center gap-6 text-sm text-gray-600">
+                <li><a class="hover:text-gray-900" href="/">Home</a></li>
+                <li><a class="hover:text-gray-900" href="/profile.html">Profile</a></li>
+                <li><a class="hover:text-gray-900" href="/contact.html">Contact</a></li>
+                <li><a class="hover:text-gray-900" href="/comments.html">Comments</a></li>
+                <li><a class="hover:text-gray-900" href="/login.html">Login</a></li>
             </ul>
         </nav>
     </header>
 
-    <div class="container">
-        <!-- DOM-based XSS vulnerability area -->
-        <div id="welcome-message"></div>
+    <main class="bg-gray-50 min-h-screen">
+        <section class="mx-auto max-w-5xl px-6 py-10 space-y-8">
+            <!-- DOM-based XSS area remains functionally the same -->
+            <div id="welcome-message"></div>
 
-        <div class="card">
-            <h2>User Profile</h2>
-            <div class="user-info">
-                <p><strong>Username:</strong> <span id="username">guest</span></p>
-                <p><strong>Email:</strong> <span id="email">guest@example.com</span></p>
-                <p><strong>Role:</strong> <span id="role">User</span></p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                    <h2 class="text-xl font-semibold text-gray-900">User Profile</h2>
+                    <div class="mt-3 space-y-1 text-gray-700">
+                        <p><span class="font-medium">Username:</span> <span id="username">guest</span></p>
+                        <p><span class="font-medium">Email:</span> <span id="email">guest@example.com</span></p>
+                        <p><span class="font-medium">Role:</span> <span id="role">User</span></p>
+                    </div>
+
+                    <h3 class="mt-6 text-sm font-medium text-gray-900">Update Profile</h3>
+                    <form id="profile-form" class="mt-3 space-y-4">
+                        <div>
+                            <label for="new-email" class="block text-sm text-gray-700">Email</label>
+                            <input type="email" id="new-email" name="email" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+                        </div>
+                        <div>
+                            <label for="bio" class="block text-sm text-gray-700">Bio</label>
+                            <textarea id="bio" name="bio" rows="3" class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900"></textarea>
+                        </div>
+                        <button type="submit" class="rounded-md bg-gray-900 px-4 py-2.5 text-white hover:bg-black">Update Profile</button>
+                    </form>
+                </div>
+
+                <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                    <h2 class="text-xl font-semibold text-gray-900">Change Password</h2>
+                    <form id="password-form" class="mt-3 space-y-4">
+                        <div>
+                            <label for="current-password" class="block text-sm text-gray-700">Current Password</label>
+                            <input type="password" id="current-password" name="currentPassword" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+                        </div>
+                        <div>
+                            <label for="new-password" class="block text-sm text-gray-700">New Password</label>
+                            <input type="password" id="new-password" name="newPassword" required class="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900">
+                        </div>
+                        <button type="submit" class="rounded-md bg-gray-900 px-4 py-2.5 text-white hover:bg-black">Change Password</button>
+                    </form>
+                </div>
             </div>
 
-            <h3 style="margin-top: 1.5rem;">Update Profile</h3>
-            <form id="profile-form">
-                <!-- VULNERABILITY: No CSRF token -->
-                <div class="form-group">
-                    <label for="new-email">Email:</label>
-                    <input type="email" id="new-email" name="email" required>
-                </div>
-                <div class="form-group">
-                    <label for="bio">Bio:</label>
-                    <textarea id="bio" name="bio" rows="3"></textarea>
-                </div>
-                <button type="submit" class="btn">Update Profile</button>
-            </form>
-        </div>
-
-        <div class="card">
-            <h2>Change Password</h2>
-            <form id="password-form">
-                <!-- VULNERABILITY: No CSRF token -->
-                <div class="form-group">
-                    <label for="current-password">Current Password:</label>
-                    <input type="password" id="current-password" name="currentPassword" required>
-                </div>
-                <div class="form-group">
-                    <label for="new-password">New Password:</label>
-                    <input type="password" id="new-password" name="newPassword" required>
-                </div>
-                <button type="submit" class="btn">Change Password</button>
-            </form>
-        </div>
-
-        <div class="card">
-            <h2>Your Browser Fingerprint</h2>
-            <p>We collect the following data about your browser:</p>
-            <div id="fingerprint" class="fingerprint-data"></div>
-        </div>
-
-        <div class="card">
-            <h2>🔍 Vulnerabilities on This Page</h2>
-            
-            <h3>1. DOM-based XSS</h3>
-            <p>The page reads the URL parameter and directly inserts it into the DOM without sanitization.</p>
-            <p><strong>Test:</strong> Add <code>?name=&lt;img src=x onerror=alert('DOM-XSS')&gt;</code> to the URL</p>
-            
-            <h3 style="margin-top: 1rem;">2. CSRF on Password Change</h3>
-            <p>No CSRF token protection on state-changing operations.</p>
-            
-            <h3 style="margin-top: 1rem;">3. Browser Fingerprinting</h3>
-            <p>Excessive collection of browser information for tracking purposes.</p>
-        </div>
-    </div>
-
-    <footer>
-        <p>&copy; 2025 SecureShop - Vulnerable Web App for Educational Purposes</p>
-    </footer>
+            <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                <h2 class="text-xl font-semibold text-gray-900">Your Browser Data</h2>
+                <p class="mt-2 text-sm text-gray-600">Information detected from your browser:</p>
+                <pre id="fingerprint" class="mt-4 overflow-auto rounded-md bg-gray-50 p-4 text-sm text-gray-800"></pre>
+            </div>
+        </section>
+        <footer class="border-t bg-white">
+            <div class="mx-auto max-w-7xl px-6 py-8 text-center text-sm text-gray-500">© 2025 SecureShop</div>
+        </footer>
+    </main>
 
     <script>
         // VULNERABILITY: DOM-based XSS
